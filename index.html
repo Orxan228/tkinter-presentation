@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tkinter – Complete Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fdf8f2;
+  --surface: #fff9f3;
+  --surface2: #f5ede0;
+  --border: #e8d8c4;
+  --border2: #d4c0a8;
+  --text: #2a1f14;
+  --muted: #8a7060;
+  --accent: #c0392b;
+  --accent2: #2980b9;
+  --accent3: #27ae60;
+  --accent4: #e67e22;
+  --purple: #8e44ad;
+  --code-bg: #1a1310;
+  --code-border: #2e2018;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── SLIDES ── */
+.slides-wrap {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  z-index: 1;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  padding: 44px 60px 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+  overflow: hidden;
+}
+.slide.active  { opacity: 1; transform: translateY(0); pointer-events: all; }
+.slide.exit    { opacity: 0; transform: translateY(-20px); }
+.slide::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent4), var(--accent2));
+}
+
+/* ── TAG BADGES ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 2px;
+  margin-bottom: 16px;
+}
+.tag.red    { background: rgba(192,57,43,0.1);   color: var(--accent);  border: 1px solid rgba(192,57,43,0.25);  }
+.tag.blue   { background: rgba(41,128,185,0.1);  color: var(--accent2); border: 1px solid rgba(41,128,185,0.25); }
+.tag.green  { background: rgba(39,174,96,0.1);   color: var(--accent3); border: 1px solid rgba(39,174,96,0.25);  }
+.tag.orange { background: rgba(230,126,34,0.1);  color: var(--accent4); border: 1px solid rgba(230,126,34,0.25); }
+.tag.purple { background: rgba(142,68,173,0.1);  color: var(--purple);  border: 1px solid rgba(142,68,173,0.25); }
+
+/* ── HEADINGS ── */
+h1.hero {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(52px, 6.5vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -2px;
+  margin-bottom: 20px;
+}
+h1.hero em { font-style: italic; color: var(--accent); }
+
+h2.stitle {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 3.2vw, 46px);
+  letter-spacing: -1px;
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+h2.stitle em { font-style: italic; color: var(--accent); }
+
+p.lead {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--muted);
+  max-width: 580px;
+  font-weight: 300;
+}
+
+/* ── CODE BLOCK ── THE FIX ──
+   white-space: pre  →  honour newlines & spaces, never wrap
+   overflow-x: auto  →  scroll horizontally if a line is too long
+   display: block    →  ensure the pre fills its container
+*/
+.code {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 6px;
+  padding: 16px 20px;
+  position: relative;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+.code pre {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.75;
+  white-space: pre;          /* preserve every space & newline */
+  color: #d4c5b0;
+  display: block;
+  tab-size: 4;
+}
+.code::after {
+  content: attr(data-lang);
+  position: absolute;
+  top: 8px; right: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #4a3828;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+/* syntax colours */
+.kw  { color: #ff8c69; }   /* keywords: import, def, class, if … */
+.fn  { color: #7ec8e3; }   /* function / method names */
+.st  { color: #a8d8a8; }   /* strings */
+.nm  { color: #ffd700; }   /* numbers */
+.cm  { color: #5a4a38; font-style: italic; }  /* comments */
+.cl  { color: #ffb347; }   /* class names */
+.vr  { color: #d4c5b0; }   /* variables */
+
+/* ── LAYOUT GRIDS ── */
+.two-col   { display: grid; grid-template-columns: 1fr 1fr;     gap: 28px; align-items: start; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.col-6040  { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px; align-items: start; }
+
+/* ── WIDGET CARDS (cheatsheet) ── */
+.wcards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 6px;
+}
+.wcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  border-top: 3px solid;
+}
+.wcard h4 {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.wcard p { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+/* ── FAKE WINDOWS (previews) ── */
+.preview {
+  background: #ececec;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  overflow: hidden;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+.preview-bar {
+  background: linear-gradient(180deg,#4f94d4,#2a62a8);
+  color: white;
+  font-size: 11px;
+  padding: 4px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.preview-dots { display: flex; gap: 4px; }
+.preview-dot  { width: 10px; height: 10px; border-radius: 50%; }
+.preview-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+
+.fw-btn   { display: inline-block; background:#e0e0e0; border:1px solid #999; border-bottom:2px solid #888; padding:3px 12px; font-size:12px; border-radius:2px; cursor:default; }
+.fw-entry { display: inline-block; background:white; border:1px solid #aaa; padding:3px 8px; font-size:12px; min-width:110px; }
+.fw-text  { background:white; border:1px solid #aaa; font-size:11px; font-family:monospace; padding:4px 6px; min-height:44px; color:#333; white-space:pre-wrap; }
+.fw-check { font-size:12px; }
+.fw-label { font-size:12px; }
+
+/* ── TABLES ── */
+.mtable { width:100%; border-collapse:collapse; font-size:12px; }
+.mtable th {
+  font-family:'JetBrains Mono', monospace; font-size:9px;
+  letter-spacing:2px; text-transform:uppercase; color:var(--muted);
+  padding:7px 12px; text-align:left; border-bottom:2px solid var(--border);
+}
+.mtable td { padding:7px 12px; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.4; }
+.mtable tr:hover td { background:var(--surface2); }
+.mtable code { font-family:'JetBrains Mono',monospace; font-size:10.5px; background:var(--surface2); padding:1px 5px; border-radius:2px; color:var(--accent2); }
+
+/* ── GEOMETRY DIAGRAMS ── */
+.geo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:8px; }
+.geo-card { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:16px; }
+.geo-card h4 { font-family:'DM Serif Display',serif; font-size:18px; margin-bottom:3px; }
+.geo-card .sub { font-size:10px; color:var(--muted); margin-bottom:10px; font-family:'JetBrains Mono',monospace; letter-spacing:1px; }
+
+.pack-vis { background:#e0e0e0; border:1px solid #bbb; padding:5px; display:flex; flex-direction:column; gap:3px; }
+.pack-vis .pb { background:#4a90d9; color:white; padding:3px 8px; text-align:center; font-family:'Segoe UI',sans-serif; font-size:10px; }
+.grid-vis { background:#e0e0e0; border:1px solid #bbb; padding:3px; display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.grid-vis .gb { background:#c0392b; color:white; padding:4px 6px; text-align:center; font-family:'Segoe UI',sans-serif; font-size:9px; }
+.place-vis { background:#e0e0e0; border:1px solid #bbb; height:68px; position:relative; }
+.place-vis .plb { background:#27ae60; color:white; padding:2px 8px; position:absolute; font-family:'Segoe UI',sans-serif; font-size:9px; }
+
+/* ── MISC ── */
+.div  { height:1px; background:var(--border); margin:14px 0; }
+.note {
+  font-size:11.5px; color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  background:var(--surface2);
+  border-left:3px solid var(--accent4);
+  padding:7px 12px; border-radius:0 3px 3px 0;
+  margin-top:10px; line-height:1.5;
+}
+.opts { display:flex; flex-wrap:wrap; gap:7px; margin-top:6px; }
+.opt  { font-family:'JetBrains Mono',monospace; font-size:10px; padding:3px 9px; border-radius:999px; background:var(--surface2); border:1px solid var(--border2); color:var(--muted); }
+.flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.fbox { background:var(--surface); border:1px solid var(--border); padding:7px 14px; border-radius:4px; font-size:12.5px; font-weight:500; border-left:3px solid; }
+.farr { color:var(--muted); font-size:18px; }
+code  { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--surface2); padding:1px 5px; border-radius:2px; color:var(--accent); }
+
+/* scrollable panel */
+.scroll { overflow-y:auto; max-height:420px; scrollbar-width:thin; scrollbar-color:var(--border2) transparent; }
+
+/* ── NAV ── */
+nav {
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+  z-index:200; display:flex; align-items:center; gap:14px;
+  background:var(--surface); border:1px solid var(--border2);
+  padding:8px 18px; border-radius:999px;
+  box-shadow:0 4px 20px rgba(0,0,0,0.08);
+}
+.nbtn {
+  background:none; border:1px solid var(--border2); color:var(--muted);
+  width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:13px;
+  display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.nbtn:hover { color:var(--accent); border-color:var(--accent); }
+.ndots { display:flex; gap:5px; }
+.ndot  { width:6px; height:6px; border-radius:50%; background:var(--border2); cursor:pointer; transition:all .2s; }
+.ndot.active { background:var(--accent); transform:scale(1.5); }
+.nctr  { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); min-width:44px; text-align:center; }
+
+/* ── PROGRESS BAR ── */
+.prog { position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,var(--accent),var(--accent4)); transition:width .4s ease; z-index:300; }
+
+/* ── SLIDE LABEL ── */
+.slabel { position:fixed; top:20px; right:28px; font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; z-index:200; opacity:.6; }
+</style>
+</head>
+<body>
+
+<div class="prog" id="prog"></div>
+<div class="slabel" id="slbl">TKINTER</div>
+
+<div class="slides-wrap" id="wrap">
+
+<!-- ══════════════════════════════════════
+     SLIDE 1 – TITLE
+══════════════════════════════════════ -->
+<div class="slide active" id="s1">
+  <div style="margin-top:30px;">
+    <div class="tag red">◆ Python Standard Library</div>
+    <h1 class="hero">Tk<em>inter</em><br>Complete<br>Reference</h1>
+    <p class="lead">Every widget, geometry manager, event, dialog, menu, canvas drawing, and advanced pattern — with clean syntax examples.</p>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:22px;">
+      <div class="tag red">Widgets</div>
+      <div class="tag blue">Geometry</div>
+      <div class="tag green">Events</div>
+      <div class="tag orange">Dialogs</div>
+      <div class="tag purple">Canvas</div>
+      <div class="tag red">Menus</div>
+      <div class="tag blue">Variables</div>
+      <div class="tag green">ttk &amp; Styles</div>
+    </div>
+    <div class="div" style="max-width:500px; margin-top:26px;"></div>
+    <div style="display:flex; gap:24px; flex-wrap:wrap;">
+      <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);">import tkinter as tk</span>
+      <span style="color:var(--border2)">|</span>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);">from tkinter import ttk</span>
+      <span style="color:var(--border2)">|</span>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);">Python 3.x built-in</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 2 – ROOT WINDOW
+══════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="tag red">◆ SETUP — Root Window</div>
+  <h2 class="stitle">The <em>Root</em> Window</h2>
+  <div class="two-col">
+    <div>
+      <div class="code" data-lang="python"><pre>
+<span class="kw">import</span> <span class="vr">tkinter</span> <span class="kw">as</span> <span class="vr">tk</span>
+<span class="kw">from</span>   <span class="vr">tkinter</span> <span class="kw">import</span> <span class="vr">ttk</span>
+
+<span class="cm"># Create the root window</span>
+<span class="vr">root</span> = <span class="cl">tk</span>.<span class="fn">Tk</span>()
+
+<span class="cm"># Title and size</span>
+<span class="vr">root</span>.<span class="fn">title</span>(<span class="st">"My App"</span>)
+<span class="vr">root</span>.<span class="fn">geometry</span>(<span class="st">"800x600"</span>)        <span class="cm"># WxH</span>
+<span class="vr">root</span>.<span class="fn">geometry</span>(<span class="st">"800x600+100+50"</span>)  <span class="cm"># WxH+X+Y</span>
+<span class="vr">root</span>.<span class="fn">minsize</span>(<span class="nm">400</span>, <span class="nm">300</span>)
+<span class="vr">root</span>.<span class="fn">maxsize</span>(<span class="nm">1200</span>, <span class="nm">900</span>)
+<span class="vr">root</span>.<span class="fn">resizable</span>(<span class="kw">True</span>, <span class="kw">True</span>)      <span class="cm"># (x, y)</span>
+<span class="vr">root</span>.<span class="fn">configure</span>(<span class="vr">bg</span>=<span class="st">"#f0f0f0"</span>)
+
+<span class="cm"># Icon</span>
+<span class="vr">root</span>.<span class="fn">iconbitmap</span>(<span class="st">"icon.ico"</span>)
+
+<span class="cm"># Centre on screen</span>
+<span class="vr">root</span>.<span class="fn">update_idletasks</span>()
+<span class="vr">w</span> = <span class="vr">root</span>.<span class="fn">winfo_width</span>()
+<span class="vr">h</span> = <span class="vr">root</span>.<span class="fn">winfo_height</span>()
+<span class="vr">x</span> = (<span class="vr">root</span>.<span class="fn">winfo_screenwidth</span>()  - <span class="vr">w</span>) // <span class="nm">2</span>
+<span class="vr">y</span> = (<span class="vr">root</span>.<span class="fn">winfo_screenheight</span>() - <span class="vr">h</span>) // <span class="nm">2</span>
+<span class="vr">root</span>.<span class="fn">geometry</span>(<span class="st">f"</span><span class="nm">{w}</span><span class="st">x</span><span class="nm">{h}</span><span class="st">+</span><span class="nm">{x}</span><span class="st">+</span><span class="nm">{y}</span><span class="st">"</span>)
+
+<span class="cm"># Start the event loop (always last)</span>
+<span class="vr">root</span>.<span class="fn">mainloop</span>()
+</pre></div>
+    </div>
+    <div>
+      <h4 style="font-family:'DM Serif Display',serif; font-size:18px; margin-bottom:10px;">Window Methods</h4>
+      <table class="mtable">
+        <tr><th>Method</th><th>Description</th></tr>
+        <tr><td><code>withdraw()</code></td><td>Hide without destroying</td></tr>
+        <tr><td><code>deiconify()</code></td><td>Show hidden window</td></tr>
+        <tr><td><code>iconify()</code></td><td>Minimise to taskbar</td></tr>
+        <tr><td><code>lift()</code></td><td>Raise window to front</td></tr>
+        <tr><td><code>lower()</code></td><td>Send window to back</td></tr>
+        <tr><td><code>attributes('-alpha', 0.9)</code></td><td>Opacity 0.0–1.0</td></tr>
+        <tr><td><code>attributes('-fullscreen', True)</code></td><td>Fullscreen mode</td></tr>
+        <tr><td><code>attributes('-topmost', True)</code></td><td>Always on top</td></tr>
+        <tr><td><code>after(ms, func)</code></td><td>Schedule callback</td></tr>
+        <tr><td><code>after_cancel(id)</code></td><td>Cancel scheduled callback</td></tr>
+        <tr><td><code>destroy()</code></td><td>Destroy window + all children</td></tr>
+        <tr><td><code>update()</code></td><td>Process pending events now</td></tr>
+        <tr><td><code>winfo_screenwidth()</code></td><td>Screen width in pixels</td></tr>
+      </table>
+      <div class="note">💡 Always call <code>root.mainloop()</code> last — it blocks and processes all events.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 3 – CORE WIDGETS
+══════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="tag blue">◆ WIDGETS — Label, Button, Entry, Text</div>
+  <h2 class="stitle"><em>Core</em> Widgets</h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── LABEL ──────────────────────────────</span>
+<span class="vr">lbl</span> = <span class="cl">tk</span>.<span class="fn">Label</span>(<span class="vr">root</span>,
+    <span class="vr">text</span>=<span class="st">"Hello World"</span>,
+    <span class="vr">font</span>=(<span class="st">"Helvetica"</span>, <span class="nm">16</span>, <span class="st">"bold"</span>),
+    <span class="vr">fg</span>=<span class="st">"#333"</span>, <span class="vr">bg</span>=<span class="st">"white"</span>,
+    <span class="vr">wraplength</span>=<span class="nm">200</span>,
+    <span class="vr">justify</span>=<span class="st">"left"</span>,
+    <span class="vr">relief</span>=<span class="st">"flat"</span>, <span class="vr">bd</span>=<span class="nm">2</span>,
+    <span class="vr">padx</span>=<span class="nm">10</span>, <span class="vr">pady</span>=<span class="nm">5</span>,
+)
+<span class="vr">lbl</span>.<span class="fn">config</span>(<span class="vr">text</span>=<span class="st">"Updated text"</span>)  <span class="cm"># dynamic update</span>
+
+<span class="cm"># ── BUTTON ─────────────────────────────</span>
+<span class="vr">btn</span> = <span class="cl">tk</span>.<span class="fn">Button</span>(<span class="vr">root</span>,
+    <span class="vr">text</span>=<span class="st">"Click Me"</span>,
+    <span class="vr">command</span>=<span class="vr">my_func</span>,
+    <span class="vr">width</span>=<span class="nm">12</span>, <span class="vr">height</span>=<span class="nm">2</span>,
+    <span class="vr">bg</span>=<span class="st">"#0078d4"</span>, <span class="vr">fg</span>=<span class="st">"white"</span>,
+    <span class="vr">activebackground</span>=<span class="st">"#005a9e"</span>,
+    <span class="vr">cursor</span>=<span class="st">"hand2"</span>,
+    <span class="vr">state</span>=<span class="st">"normal"</span>,   <span class="cm"># normal / active / disabled</span>
+)
+
+<span class="cm"># ── ENTRY ──────────────────────────────</span>
+<span class="vr">entry</span> = <span class="cl">tk</span>.<span class="fn">Entry</span>(<span class="vr">root</span>,
+    <span class="vr">width</span>=<span class="nm">30</span>,
+    <span class="vr">font</span>=(<span class="st">"Courier"</span>, <span class="nm">12</span>),
+    <span class="vr">show</span>=<span class="st">"*"</span>,                   <span class="cm"># password mask</span>
+    <span class="vr">bd</span>=<span class="nm">2</span>, <span class="vr">relief</span>=<span class="st">"sunken"</span>,
+    <span class="vr">validate</span>=<span class="st">"key"</span>,
+    <span class="vr">validatecommand</span>=(
+        <span class="vr">root</span>.<span class="fn">register</span>(<span class="vr">my_validator</span>), <span class="st">'%P'</span>
+    ),
+)
+<span class="vr">entry</span>.<span class="fn">insert</span>(<span class="nm">0</span>, <span class="st">"placeholder"</span>)
+<span class="vr">val</span> = <span class="vr">entry</span>.<span class="fn">get</span>()
+<span class="vr">entry</span>.<span class="fn">delete</span>(<span class="nm">0</span>, <span class="cl">tk</span>.<span class="vr">END</span>)
+
+<span class="cm"># ── TEXT ───────────────────────────────</span>
+<span class="vr">txt</span> = <span class="cl">tk</span>.<span class="fn">Text</span>(<span class="vr">root</span>,
+    <span class="vr">width</span>=<span class="nm">40</span>, <span class="vr">height</span>=<span class="nm">8</span>,
+    <span class="vr">wrap</span>=<span class="st">"word"</span>,    <span class="cm"># none / char / word</span>
+    <span class="vr">font</span>=(<span class="st">"Courier"</span>, <span class="nm">11</span>),
+    <span class="vr">undo</span>=<span class="kw">True</span>, <span class="vr">maxundo</span>=<span class="nm">20</span>,
+)
+<span class="vr">txt</span>.<span class="fn">insert</span>(<span class="st">"1.0"</span>, <span class="st">"Line 1\nLine 2"</span>)
+<span class="vr">content</span> = <span class="vr">txt</span>.<span class="fn">get</span>(<span class="st">"1.0"</span>, <span class="cl">tk</span>.<span class="vr">END</span>)
+<span class="vr">txt</span>.<span class="fn">tag_add</span>(<span class="st">"bold"</span>, <span class="st">"1.0"</span>, <span class="st">"1.5"</span>)
+<span class="vr">txt</span>.<span class="fn">tag_config</span>(<span class="st">"bold"</span>,
+    <span class="vr">font</span>=(<span class="st">"Courier"</span>, <span class="nm">11</span>, <span class="st">"bold"</span>))
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div class="preview-bar">
+          <span>Demo Window</span>
+          <div class="preview-dots">
+            <div class="preview-dot" style="background:#ff5f57"></div>
+            <div class="preview-dot" style="background:#febc2e"></div>
+            <div class="preview-dot" style="background:#28c840"></div>
+          </div>
+        </div>
+        <div class="preview-body">
+          <div class="fw-label">Name: <strong>Hello World</strong></div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="fw-label">Input:</span>
+            <div class="fw-entry">John Doe</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="fw-label">Password:</span>
+            <div class="fw-entry">••••••••</div>
+          </div>
+          <div class="fw-text">Multi-line text widget
+with word wrapping and
+undo/redo support.</div>
+          <div style="display:flex; gap:6px;">
+            <div class="fw-btn" style="background:#0078d4;color:white;border-color:#005a9e;">Submit</div>
+            <div class="fw-btn">Cancel</div>
+            <div class="fw-btn" style="color:#aaa;border-color:#ccc;">Disabled</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:8px;">Common Options (all widgets)</h4>
+        <div class="opts">
+          <span class="opt">font=</span><span class="opt">fg= / foreground=</span><span class="opt">bg= / background=</span>
+          <span class="opt">width= / height=</span><span class="opt">padx= / pady=</span>
+          <span class="opt">relief=</span><span class="opt">bd= / borderwidth=</span>
+          <span class="opt">state=</span><span class="opt">cursor=</span><span class="opt">anchor=</span>
+        </div>
+        <div class="opts" style="margin-top:6px;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;">RELIEF:</span>
+          <span class="opt">flat</span><span class="opt">raised</span><span class="opt">sunken</span><span class="opt">ridge</span><span class="opt">groove</span><span class="opt">solid</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 4 – SELECTION WIDGETS
+══════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="tag green">◆ WIDGETS — Checkbutton, Radiobutton, Scale, Spinbox</div>
+  <h2 class="stitle"><em>Selection</em> Widgets</h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── CHECKBUTTON ────────────────────────</span>
+<span class="vr">var</span> = <span class="cl">tk</span>.<span class="fn">BooleanVar</span>()
+<span class="vr">chk</span> = <span class="cl">tk</span>.<span class="fn">Checkbutton</span>(<span class="vr">root</span>,
+    <span class="vr">text</span>=<span class="st">"Accept Terms"</span>,
+    <span class="vr">variable</span>=<span class="vr">var</span>,
+    <span class="vr">onvalue</span>=<span class="kw">True</span>, <span class="vr">offvalue</span>=<span class="kw">False</span>,
+    <span class="vr">command</span>=<span class="kw">lambda</span>: <span class="fn">print</span>(<span class="vr">var</span>.<span class="fn">get</span>()),
+)
+<span class="vr">chk</span>.<span class="fn">select</span>()    <span class="cm"># check</span>
+<span class="vr">chk</span>.<span class="fn">deselect</span>()  <span class="cm"># uncheck</span>
+<span class="vr">chk</span>.<span class="fn">toggle</span>()    <span class="cm"># flip</span>
+
+<span class="cm"># ── RADIOBUTTON ────────────────────────</span>
+<span class="vr">choice</span> = <span class="cl">tk</span>.<span class="fn">StringVar</span>(<span class="vr">value</span>=<span class="st">"A"</span>)
+<span class="kw">for</span> <span class="vr">val</span> <span class="kw">in</span> [<span class="st">"Option A"</span>, <span class="st">"Option B"</span>, <span class="st">"Option C"</span>]:
+    <span class="cl">tk</span>.<span class="fn">Radiobutton</span>(<span class="vr">root</span>,
+        <span class="vr">text</span>=<span class="vr">val</span>,
+        <span class="vr">variable</span>=<span class="vr">choice</span>,
+        <span class="vr">value</span>=<span class="vr">val</span>[<span class="nm">-1</span>],
+        <span class="vr">command</span>=<span class="kw">lambda</span>: <span class="fn">print</span>(<span class="vr">choice</span>.<span class="fn">get</span>()),
+    ).<span class="fn">pack</span>()
+
+<span class="cm"># ── SCALE ──────────────────────────────</span>
+<span class="vr">scale</span> = <span class="cl">tk</span>.<span class="fn">Scale</span>(<span class="vr">root</span>,
+    <span class="vr">from_</span>=<span class="nm">0</span>, <span class="vr">to</span>=<span class="nm">100</span>,
+    <span class="vr">orient</span>=<span class="cl">tk</span>.<span class="vr">HORIZONTAL</span>,  <span class="cm"># or VERTICAL</span>
+    <span class="vr">resolution</span>=<span class="nm">0.5</span>,
+    <span class="vr">tickinterval</span>=<span class="nm">25</span>,
+    <span class="vr">length</span>=<span class="nm">200</span>,
+    <span class="vr">label</span>=<span class="st">"Volume"</span>,
+    <span class="vr">command</span>=<span class="kw">lambda</span> <span class="vr">v</span>: <span class="fn">print</span>(<span class="vr">v</span>),
+)
+<span class="vr">scale</span>.<span class="fn">set</span>(<span class="nm">50</span>)
+<span class="vr">val</span> = <span class="vr">scale</span>.<span class="fn">get</span>()
+
+<span class="cm"># ── SPINBOX ────────────────────────────</span>
+<span class="vr">spn</span> = <span class="cl">tk</span>.<span class="fn">Spinbox</span>(<span class="vr">root</span>,
+    <span class="vr">from_</span>=<span class="nm">1</span>, <span class="vr">to</span>=<span class="nm">12</span>,
+    <span class="vr">width</span>=<span class="nm">5</span>, <span class="vr">wrap</span>=<span class="kw">True</span>,
+    <span class="vr">state</span>=<span class="st">"readonly"</span>,
+    <span class="vr">command</span>=<span class="kw">lambda</span>: <span class="fn">print</span>(<span class="vr">spn</span>.<span class="fn">get</span>()),
+)
+<span class="cm"># Or with a list of values:</span>
+<span class="vr">spn2</span> = <span class="cl">tk</span>.<span class="fn">Spinbox</span>(<span class="vr">root</span>,
+    <span class="vr">values</span>=(<span class="st">"Mon"</span>, <span class="st">"Tue"</span>, <span class="st">"Wed"</span>, <span class="st">"Thu"</span>, <span class="st">"Fri"</span>),
+    <span class="vr">width</span>=<span class="nm">5</span>,
+)
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div class="preview-bar"><span>Selection Demo</span><div class="preview-dots"><div class="preview-dot" style="background:#ff5f57"></div><div class="preview-dot" style="background:#febc2e"></div><div class="preview-dot" style="background:#28c840"></div></div></div>
+        <div class="preview-body">
+          <div class="fw-check">☑ Accept Terms &amp; Conditions</div>
+          <div class="fw-check">☐ Subscribe to newsletter</div>
+          <div class="div" style="margin:2px 0;"></div>
+          <div class="fw-radio">● Option A &nbsp;&nbsp; ○ Option B &nbsp;&nbsp; ○ Option C</div>
+          <div class="div" style="margin:2px 0;"></div>
+          <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;">Volume</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-family:'Segoe UI',sans-serif;">
+            <span>0</span>
+            <div style="flex:1;height:4px;background:#ccc;border-radius:2px;position:relative;">
+              <div style="position:absolute;left:40%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:white;border:2px solid #888;border-radius:50%;"></div>
+            </div>
+            <span>100</span>
+          </div>
+          <div class="div" style="margin:2px 0;"></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-family:'Segoe UI',sans-serif;">
+            <span>Month:</span>
+            <div style="display:flex;align-items:center;border:1px solid #aaa;background:white;">
+              <div style="padding:2px 8px;">6</div>
+              <div style="display:flex;flex-direction:column;border-left:1px solid #ccc;">
+                <div style="padding:0 4px;font-size:8px;line-height:1.5;">▲</div>
+                <div style="padding:0 4px;font-size:8px;line-height:1.5;">▼</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:14px;">💡 Always link selection widgets to a Tk Variable (<code>StringVar</code>, <code>IntVar</code>, <code>BooleanVar</code>, <code>DoubleVar</code>) to read their values programmatically.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 5 – LIST WIDGETS
+══════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="tag orange">◆ WIDGETS — Listbox, Combobox, Scrollbar, OptionMenu</div>
+  <h2 class="stitle"><em>List</em> Widgets</h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── LISTBOX ────────────────────────────</span>
+<span class="vr">lb</span> = <span class="cl">tk</span>.<span class="fn">Listbox</span>(<span class="vr">root</span>,
+    <span class="vr">height</span>=<span class="nm">6</span>, <span class="vr">width</span>=<span class="nm">20</span>,
+    <span class="vr">selectmode</span>=<span class="cl">tk</span>.<span class="vr">MULTIPLE</span>,  <span class="cm"># SINGLE/BROWSE/EXTENDED</span>
+    <span class="vr">activestyle</span>=<span class="st">"underline"</span>,
+)
+<span class="vr">lb</span>.<span class="fn">insert</span>(<span class="cl">tk</span>.<span class="vr">END</span>, <span class="st">"Apple"</span>, <span class="st">"Banana"</span>, <span class="st">"Cherry"</span>)
+<span class="vr">lb</span>.<span class="fn">delete</span>(<span class="nm">0</span>)             <span class="cm"># remove index 0</span>
+<span class="vr">lb</span>.<span class="fn">curselection</span>()         <span class="cm"># tuple of selected indices</span>
+<span class="vr">lb</span>.<span class="fn">get</span>(<span class="nm">0</span>, <span class="cl">tk</span>.<span class="vr">END</span>)           <span class="cm"># all items</span>
+
+<span class="cm"># Listbox with scrollbar</span>
+<span class="vr">sb</span> = <span class="cl">tk</span>.<span class="fn">Scrollbar</span>(<span class="vr">root</span>, <span class="vr">orient</span>=<span class="cl">tk</span>.<span class="vr">VERTICAL</span>)
+<span class="vr">lb</span>.<span class="fn">config</span>(<span class="vr">yscrollcommand</span>=<span class="vr">sb</span>.<span class="fn">set</span>)
+<span class="vr">sb</span>.<span class="fn">config</span>(<span class="vr">command</span>=<span class="vr">lb</span>.<span class="fn">yview</span>)
+
+<span class="cm"># ── COMBOBOX (ttk) ─────────────────────</span>
+<span class="vr">combo</span> = <span class="cl">ttk</span>.<span class="fn">Combobox</span>(<span class="vr">root</span>,
+    <span class="vr">values</span>=[<span class="st">"Python"</span>, <span class="st">"Java"</span>, <span class="st">"Rust"</span>],
+    <span class="vr">state</span>=<span class="st">"readonly"</span>,  <span class="cm"># or "normal"</span>
+    <span class="vr">width</span>=<span class="nm">15</span>,
+)
+<span class="vr">combo</span>.<span class="fn">set</span>(<span class="st">"Python"</span>)
+<span class="vr">combo</span>.<span class="fn">bind</span>(<span class="st">"&lt;&lt;ComboboxSelected&gt;&gt;"</span>, <span class="vr">on_select</span>)
+<span class="vr">val</span> = <span class="vr">combo</span>.<span class="fn">get</span>()
+
+<span class="cm"># ── OPTIONMENU ─────────────────────────</span>
+<span class="vr">option</span> = <span class="cl">tk</span>.<span class="fn">StringVar</span>(<span class="vr">value</span>=<span class="st">"Red"</span>)
+<span class="vr">om</span> = <span class="cl">tk</span>.<span class="fn">OptionMenu</span>(<span class="vr">root</span>, <span class="vr">option</span>,
+    <span class="st">"Red"</span>, <span class="st">"Green"</span>, <span class="st">"Blue"</span>)
+<span class="fn">print</span>(<span class="vr">option</span>.<span class="fn">get</span>())
+
+<span class="cm"># ── SCROLLBAR with Text ─────────────────</span>
+<span class="vr">txt</span> = <span class="cl">tk</span>.<span class="fn">Text</span>(<span class="vr">root</span>, <span class="vr">height</span>=<span class="nm">10</span>)
+<span class="vr">vsb</span> = <span class="cl">tk</span>.<span class="fn">Scrollbar</span>(<span class="vr">root</span>,
+    <span class="vr">command</span>=<span class="vr">txt</span>.<span class="fn">yview</span>)
+<span class="vr">hsb</span> = <span class="cl">tk</span>.<span class="fn">Scrollbar</span>(<span class="vr">root</span>,
+    <span class="vr">orient</span>=<span class="cl">tk</span>.<span class="vr">HORIZONTAL</span>,
+    <span class="vr">command</span>=<span class="vr">txt</span>.<span class="fn">xview</span>)
+<span class="vr">txt</span>.<span class="fn">config</span>(
+    <span class="vr">yscrollcommand</span>=<span class="vr">vsb</span>.<span class="fn">set</span>,
+    <span class="vr">xscrollcommand</span>=<span class="vr">hsb</span>.<span class="fn">set</span>,
+)
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div class="preview-bar"><span>List Widgets</span><div class="preview-dots"><div class="preview-dot" style="background:#ff5f57"></div><div class="preview-dot" style="background:#febc2e"></div><div class="preview-dot" style="background:#28c840"></div></div></div>
+        <div class="preview-body">
+          <div style="display:flex;gap:12px;">
+            <div>
+              <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;margin-bottom:3px;">Listbox (MULTIPLE)</div>
+              <div style="background:white;border:1px solid #aaa;font-family:'Segoe UI',sans-serif;font-size:11px;">
+                <div style="padding:2px 8px;background:#0078d4;color:white;">Apple</div>
+                <div style="padding:2px 8px;">Banana</div>
+                <div style="padding:2px 8px;background:#0078d4;color:white;">Cherry</div>
+                <div style="padding:2px 8px;">Date</div>
+                <div style="padding:2px 8px;">Elderberry</div>
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;margin-bottom:3px;">Combobox</div>
+              <div style="display:flex;align-items:center;border:1px solid #aaa;background:white;font-size:12px;font-family:'Segoe UI',sans-serif;">
+                <div style="flex:1;padding:3px 8px;">Python</div>
+                <div style="border-left:1px solid #ccc;padding:2px 6px;">▼</div>
+              </div>
+              <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;margin:8px 0 3px;">OptionMenu</div>
+              <div style="display:inline-flex;align-items:center;border:1px solid #999;background:#e8e8e8;font-size:12px;font-family:'Segoe UI',sans-serif;padding:2px 10px;gap:8px;">Red <span>▼</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:8px;">Listbox Select Modes</h4>
+        <table class="mtable" style="font-size:11.5px;">
+          <tr><td><code>SINGLE</code></td><td>One item, click to select</td></tr>
+          <tr><td><code>BROWSE</code></td><td>One item, drag to move selection</td></tr>
+          <tr><td><code>MULTIPLE</code></td><td>Click to toggle individual items</td></tr>
+          <tr><td><code>EXTENDED</code></td><td>Shift/Ctrl for multiselect</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 6 – CONTAINERS
+══════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="tag purple">◆ CONTAINERS — Frame, LabelFrame, PanedWindow, Notebook</div>
+  <h2 class="stitle"><em>Container</em> Widgets</h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── FRAME ──────────────────────────────</span>
+<span class="vr">frame</span> = <span class="cl">tk</span>.<span class="fn">Frame</span>(<span class="vr">root</span>,
+    <span class="vr">bg</span>=<span class="st">"#f0f0f0"</span>,
+    <span class="vr">bd</span>=<span class="nm">2</span>, <span class="vr">relief</span>=<span class="st">"sunken"</span>,
+    <span class="vr">width</span>=<span class="nm">300</span>, <span class="vr">height</span>=<span class="nm">200</span>,
+)
+<span class="vr">frame</span>.<span class="fn">pack_propagate</span>(<span class="kw">False</span>)  <span class="cm"># keep fixed size</span>
+
+<span class="cm"># ── LABELFRAME ─────────────────────────</span>
+<span class="vr">lf</span> = <span class="cl">tk</span>.<span class="fn">LabelFrame</span>(<span class="vr">root</span>,
+    <span class="vr">text</span>=<span class="st">" Settings "</span>,
+    <span class="vr">font</span>=(<span class="st">"Helvetica"</span>, <span class="nm">10</span>, <span class="st">"bold"</span>),
+    <span class="vr">padx</span>=<span class="nm">10</span>, <span class="vr">pady</span>=<span class="nm">10</span>,
+    <span class="vr">relief</span>=<span class="st">"groove"</span>,
+)
+
+<span class="cm"># ── PANEDWINDOW ────────────────────────</span>
+<span class="vr">pw</span> = <span class="cl">tk</span>.<span class="fn">PanedWindow</span>(<span class="vr">root</span>,
+    <span class="vr">orient</span>=<span class="cl">tk</span>.<span class="vr">HORIZONTAL</span>,
+    <span class="vr">sashwidth</span>=<span class="nm">5</span>,
+    <span class="vr">sashrelief</span>=<span class="st">"raised"</span>,
+)
+<span class="vr">left</span>  = <span class="cl">tk</span>.<span class="fn">Frame</span>(<span class="vr">pw</span>, <span class="vr">bg</span>=<span class="st">"lightblue"</span>)
+<span class="vr">right</span> = <span class="cl">tk</span>.<span class="fn">Frame</span>(<span class="vr">pw</span>, <span class="vr">bg</span>=<span class="st">"lightyellow"</span>)
+<span class="vr">pw</span>.<span class="fn">add</span>(<span class="vr">left</span>,  <span class="vr">minsize</span>=<span class="nm">100</span>)
+<span class="vr">pw</span>.<span class="fn">add</span>(<span class="vr">right</span>, <span class="vr">minsize</span>=<span class="nm">100</span>)
+
+<span class="cm"># ── NOTEBOOK (ttk) ─────────────────────</span>
+<span class="vr">nb</span> = <span class="cl">ttk</span>.<span class="fn">Notebook</span>(<span class="vr">root</span>)
+
+<span class="vr">tab1</span> = <span class="cl">tk</span>.<span class="fn">Frame</span>(<span class="vr">nb</span>)
+<span class="vr">tab2</span> = <span class="cl">tk</span>.<span class="fn">Frame</span>(<span class="vr">nb</span>)
+<span class="vr">tab3</span> = <span class="cl">tk</span>.<span class="fn">Frame</span>(<span class="vr">nb</span>)
+
+<span class="vr">nb</span>.<span class="fn">add</span>(<span class="vr">tab1</span>, <span class="vr">text</span>=<span class="st">"  Home  "</span>)
+<span class="vr">nb</span>.<span class="fn">add</span>(<span class="vr">tab2</span>, <span class="vr">text</span>=<span class="st">"  Edit  "</span>)
+<span class="vr">nb</span>.<span class="fn">add</span>(<span class="vr">tab3</span>, <span class="vr">text</span>=<span class="st">"  View  "</span>)
+
+<span class="vr">nb</span>.<span class="fn">select</span>(<span class="vr">tab1</span>)            <span class="cm"># set active tab</span>
+<span class="vr">nb</span>.<span class="fn">tab</span>(<span class="nm">0</span>, <span class="vr">state</span>=<span class="st">"disabled"</span>) <span class="cm"># disable a tab</span>
+<span class="vr">nb</span>.<span class="fn">bind</span>(<span class="st">"&lt;&lt;NotebookTabChanged&gt;&gt;"</span>, <span class="vr">on_tab</span>)
+
+<span class="cm"># ── TOPLEVEL (child window) ────────────</span>
+<span class="vr">win</span> = <span class="cl">tk</span>.<span class="fn">Toplevel</span>(<span class="vr">root</span>)
+<span class="vr">win</span>.<span class="fn">title</span>(<span class="st">"Child Window"</span>)
+<span class="vr">win</span>.<span class="fn">transient</span>(<span class="vr">root</span>)   <span class="cm"># stays above parent</span>
+<span class="vr">win</span>.<span class="fn">grab_set</span>()          <span class="cm"># block parent input</span>
+<span class="vr">root</span>.<span class="fn">wait_window</span>(<span class="vr">win</span>)  <span class="cm"># wait for close</span>
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div class="preview-bar"><span>Container Demo</span><div class="preview-dots"><div class="preview-dot" style="background:#ff5f57"></div><div class="preview-dot" style="background:#febc2e"></div><div class="preview-dot" style="background:#28c840"></div></div></div>
+        <div class="preview-body" style="gap:6px;">
+          <div style="display:flex;border-bottom:1px solid #aaa;font-family:'Segoe UI',sans-serif;font-size:11px;">
+            <div style="padding:4px 12px;border:1px solid #aaa;border-bottom:none;background:white;margin-bottom:-1px;z-index:1;">Home</div>
+            <div style="padding:4px 12px;background:#e0e0e0;border:1px solid #bbb;border-bottom:1px solid #aaa;color:#888;">Edit</div>
+            <div style="padding:4px 12px;background:#e0e0e0;border:1px solid #bbb;border-bottom:1px solid #aaa;color:#888;">View</div>
+          </div>
+          <div style="border:1px solid #aaa;border-radius:3px;padding:8px;position:relative;font-family:'Segoe UI',sans-serif;">
+            <div style="position:absolute;top:-8px;left:10px;background:#ececec;padding:0 4px;font-size:11px;font-weight:bold;"> Settings </div>
+            <div style="font-size:11px;display:flex;flex-direction:column;gap:4px;">
+              <div>Name: <span style="border:1px solid #aaa;background:white;padding:1px 6px;">Alice</span></div>
+              <div>☑ Enable notifications</div>
+            </div>
+          </div>
+          <div style="display:flex;height:36px;border:1px solid #aaa;font-size:10px;font-family:'Segoe UI',sans-serif;">
+            <div style="flex:2;background:#b0d0e8;display:flex;align-items:center;justify-content:center;">Left Pane</div>
+            <div style="width:5px;background:#ccc;"></div>
+            <div style="flex:3;background:#f8f0c8;display:flex;align-items:center;justify-content:center;">Right Pane</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:8px;">Widget Hierarchy</h4>
+        <div class="flow">
+          <div class="fbox" style="border-left-color:var(--accent); font-size:12px;">Tk (root)</div>
+          <span class="farr">→</span>
+          <div class="fbox" style="border-left-color:var(--accent2); font-size:12px;">Frame</div>
+          <span class="farr">→</span>
+          <div class="fbox" style="border-left-color:var(--accent3); font-size:12px;">Widgets</div>
+        </div>
+        <div class="flow">
+          <div class="fbox" style="border-left-color:var(--accent); font-size:12px;">Tk (root)</div>
+          <span class="farr">→</span>
+          <div class="fbox" style="border-left-color:var(--purple); font-size:12px;">Toplevel</div>
+          <span class="farr">→</span>
+          <div class="fbox" style="border-left-color:var(--accent3); font-size:12px;">Widgets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 7 – GEOMETRY MANAGERS
+══════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="tag red">◆ GEOMETRY — pack(), grid(), place()</div>
+  <h2 class="stitle"><em>Geometry</em> Managers</h2>
+  <div class="geo-grid">
+    <div class="geo-card">
+      <h4>pack()</h4>
+      <div class="sub">Simple stacking layout</div>
+      <div class="pack-vis">
+        <div class="pb">TOP (fill=X)</div>
+        <div style="display:flex;gap:3px;flex:1;">
+          <div class="pb" style="flex:1;">LEFT</div>
+          <div class="pb" style="flex:1;">fill=BOTH</div>
+          <div class="pb" style="flex:1;">RIGHT</div>
+        </div>
+        <div class="pb">BOTTOM</div>
+      </div>
+      <div class="code" data-lang="python" style="margin-top:10px;"><pre>
+<span class="vr">w</span>.<span class="fn">pack</span>(
+    <span class="vr">side</span>=<span class="cl">tk</span>.<span class="vr">TOP</span>,
+    <span class="vr">fill</span>=<span class="cl">tk</span>.<span class="vr">X</span>,
+    <span class="vr">expand</span>=<span class="kw">True</span>,
+    <span class="vr">padx</span>=<span class="nm">5</span>, <span class="vr">pady</span>=<span class="nm">5</span>,
+    <span class="vr">ipadx</span>=<span class="nm">2</span>, <span class="vr">ipady</span>=<span class="nm">2</span>,
+    <span class="vr">anchor</span>=<span class="st">"center"</span>,
+)</pre></div>
+    </div>
+    <div class="geo-card">
+      <h4>grid()</h4>
+      <div class="sub">Row / column table layout</div>
+      <div class="grid-vis">
+        <div class="gb" style="grid-column:span 2;">row=0, columnspan=2</div>
+        <div class="gb">row=1, col=0</div>
+        <div class="gb">row=1, col=1</div>
+        <div class="gb">row=2, col=0</div>
+        <div class="gb">row=2, col=1</div>
+      </div>
+      <div class="code" data-lang="python" style="margin-top:10px;"><pre>
+<span class="vr">w</span>.<span class="fn">grid</span>(
+    <span class="vr">row</span>=<span class="nm">0</span>, <span class="vr">column</span>=<span class="nm">1</span>,
+    <span class="vr">rowspan</span>=<span class="nm">2</span>,
+    <span class="vr">columnspan</span>=<span class="nm">3</span>,
+    <span class="vr">sticky</span>=<span class="st">"nsew"</span>,
+    <span class="vr">padx</span>=<span class="nm">5</span>, <span class="vr">pady</span>=<span class="nm">5</span>,
+)
+<span class="vr">root</span>.<span class="fn">columnconfigure</span>(<span class="nm">0</span>, <span class="vr">weight</span>=<span class="nm">1</span>)
+<span class="vr">root</span>.<span class="fn">rowconfigure</span>(<span class="nm">0</span>, <span class="vr">weight</span>=<span class="nm">1</span>)</pre></div>
+    </div>
+    <div class="geo-card">
+      <h4>place()</h4>
+      <div class="sub">Absolute / relative positioning</div>
+      <div class="place-vis">
+        <div class="plb" style="left:5px;top:5px;">x=5, y=5</div>
+        <div class="plb" style="left:50%;top:50%;transform:translate(-50%,-50%);background:#2980b9;">relx=.5 rely=.5</div>
+        <div class="plb" style="right:5px;bottom:5px;background:#8e44ad;">anchor=se</div>
+      </div>
+      <div class="code" data-lang="python" style="margin-top:10px;"><pre>
+<span class="vr">w</span>.<span class="fn">place</span>(
+    <span class="vr">x</span>=<span class="nm">100</span>, <span class="vr">y</span>=<span class="nm">50</span>,
+    <span class="vr">relx</span>=<span class="nm">0.5</span>, <span class="vr">rely</span>=<span class="nm">0.5</span>,
+    <span class="vr">anchor</span>=<span class="st">"center"</span>,
+    <span class="vr">width</span>=<span class="nm">100</span>, <span class="vr">height</span>=<span class="nm">30</span>,
+    <span class="vr">relwidth</span>=<span class="nm">0.5</span>,
+    <span class="vr">relheight</span>=<span class="nm">0.1</span>,
+)</pre></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:14px;">⚠️ Never mix <code>pack()</code> and <code>grid()</code> in the same container — causes layout deadlock. <code>place()</code> can coexist with either.</div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 8 – EVENTS
+══════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="tag blue">◆ EVENTS — bind, unbind, Event object</div>
+  <h2 class="stitle">Events &amp; <em>Bindings</em></h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── BINDING SYNTAX ─────────────────────</span>
+<span class="cm"># widget.bind(event_string, callback)</span>
+
+<span class="kw">def</span> <span class="fn">on_click</span>(<span class="vr">event</span>):
+    <span class="fn">print</span>(<span class="st">f"x=</span><span class="nm">{event.x}</span><span class="st"> y=</span><span class="nm">{event.y}</span><span class="st">"</span>)
+    <span class="fn">print</span>(<span class="st">f"widget: </span><span class="nm">{event.widget}</span><span class="st">"</span>)
+
+<span class="cm"># Mouse</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Button-1&gt;"</span>,    <span class="vr">on_click</span>)  <span class="cm"># left click</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Button-3&gt;"</span>,    <span class="vr">on_click</span>)  <span class="cm"># right click</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Double-1&gt;"</span>,    <span class="vr">on_click</span>)  <span class="cm"># double click</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Motion&gt;"</span>,      <span class="vr">on_move</span>)   <span class="cm"># mouse move</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Enter&gt;"</span>,       <span class="vr">on_hover</span>)  <span class="cm"># mouse enters widget</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Leave&gt;"</span>,       <span class="vr">on_leave</span>)  <span class="cm"># mouse leaves widget</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;MouseWheel&gt;"</span>,  <span class="vr">on_scroll</span>) <span class="cm"># scroll wheel</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;B1-Motion&gt;"</span>,   <span class="vr">on_drag</span>)   <span class="cm"># drag</span>
+
+<span class="cm"># Keyboard</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Key&gt;"</span>,
+    <span class="kw">lambda</span> <span class="vr">e</span>: <span class="fn">print</span>(<span class="vr">e</span>.<span class="vr">keysym</span>))
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Return&gt;"</span>,     <span class="vr">on_enter</span>)
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Escape&gt;"</span>,
+    <span class="kw">lambda</span> <span class="vr">e</span>: <span class="vr">root</span>.<span class="fn">quit</span>())
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Control-s&gt;"</span>,  <span class="vr">save</span>)
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Control-z&gt;"</span>,  <span class="vr">undo</span>)
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;F5&gt;"</span>,          <span class="vr">refresh</span>)
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;FocusIn&gt;"</span>,    <span class="vr">on_focus</span>)
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;FocusOut&gt;"</span>,   <span class="vr">on_blur</span>)
+
+<span class="cm"># Resize</span>
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Configure&gt;"</span>,
+    <span class="kw">lambda</span> <span class="vr">e</span>: <span class="fn">print</span>(<span class="vr">e</span>.<span class="vr">width</span>, <span class="vr">e</span>.<span class="vr">height</span>))
+
+<span class="cm"># Unbind</span>
+<span class="vr">root</span>.<span class="fn">unbind</span>(<span class="st">"&lt;Button-1&gt;"</span>)
+
+<span class="cm"># Virtual events</span>
+<span class="vr">root</span>.<span class="fn">event_add</span>(<span class="st">"&lt;&lt;Save&gt;&gt;"</span>, <span class="st">"&lt;Control-s&gt;"</span>)
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;&lt;Save&gt;&gt;"</span>, <span class="vr">save_file</span>)
+<span class="vr">root</span>.<span class="fn">event_generate</span>(<span class="st">"&lt;&lt;Save&gt;&gt;"</span>)
+</pre></div>
+    </div>
+    <div>
+      <h4 style="font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:10px;">Event Quick Reference</h4>
+      <table class="mtable">
+        <tr><th>Event String</th><th>Meaning</th></tr>
+        <tr><td><code>&lt;Button-1&gt;</code></td><td>Left mouse click</td></tr>
+        <tr><td><code>&lt;ButtonRelease-1&gt;</code></td><td>Left button release</td></tr>
+        <tr><td><code>&lt;Double-Button-1&gt;</code></td><td>Double left click</td></tr>
+        <tr><td><code>&lt;B1-Motion&gt;</code></td><td>Drag with left button held</td></tr>
+        <tr><td><code>&lt;MouseWheel&gt;</code></td><td>Scroll wheel</td></tr>
+        <tr><td><code>&lt;Return&gt;</code></td><td>Enter key</td></tr>
+        <tr><td><code>&lt;BackSpace&gt;</code></td><td>Backspace key</td></tr>
+        <tr><td><code>&lt;Control-c&gt;</code></td><td>Ctrl+C</td></tr>
+        <tr><td><code>&lt;Alt-F4&gt;</code></td><td>Alt+F4</td></tr>
+        <tr><td><code>&lt;Configure&gt;</code></td><td>Widget resized / moved</td></tr>
+        <tr><td><code>&lt;Destroy&gt;</code></td><td>Widget destroyed</td></tr>
+        <tr><td><code>&lt;&lt;Paste&gt;&gt;</code></td><td>Virtual paste event</td></tr>
+      </table>
+      <div class="note" style="margin-top:10px;">💡 <code>bind_all()</code> catches events on every widget globally. <code>bind_class()</code> targets a whole widget class.</div>
+      <div style="margin-top:10px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:15px;margin-bottom:6px;">Event Object Attributes</h4>
+        <div class="opts">
+          <span class="opt">e.x / e.y</span><span class="opt">e.x_root / e.y_root</span>
+          <span class="opt">e.keysym</span><span class="opt">e.char</span><span class="opt">e.keycode</span>
+          <span class="opt">e.state</span><span class="opt">e.widget</span><span class="opt">e.num</span><span class="opt">e.delta</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 9 – CANVAS
+══════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="tag orange">◆ CANVAS — Drawing &amp; Shapes</div>
+  <h2 class="stitle">The <em>Canvas</em> Widget</h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="vr">canvas</span> = <span class="cl">tk</span>.<span class="fn">Canvas</span>(<span class="vr">root</span>,
+    <span class="vr">width</span>=<span class="nm">400</span>, <span class="vr">height</span>=<span class="nm">300</span>,
+    <span class="vr">bg</span>=<span class="st">"white"</span>,
+    <span class="vr">scrollregion</span>=(<span class="nm">0</span>, <span class="nm">0</span>, <span class="nm">800</span>, <span class="nm">600</span>),
+)
+
+<span class="cm"># Rectangle</span>
+<span class="vr">rect</span> = <span class="vr">canvas</span>.<span class="fn">create_rectangle</span>(
+    <span class="nm">10</span>, <span class="nm">10</span>, <span class="nm">100</span>, <span class="nm">80</span>,
+    <span class="vr">fill</span>=<span class="st">"#4a90d9"</span>, <span class="vr">outline</span>=<span class="st">"#2a5fa8"</span>, <span class="vr">width</span>=<span class="nm">2</span>,
+)
+
+<span class="cm"># Oval / ellipse</span>
+<span class="vr">oval</span> = <span class="vr">canvas</span>.<span class="fn">create_oval</span>(
+    <span class="nm">120</span>, <span class="nm">10</span>, <span class="nm">220</span>, <span class="nm">80</span>,
+    <span class="vr">fill</span>=<span class="st">"#e74c3c"</span>, <span class="vr">outline</span>=<span class="st">""</span>,
+)
+
+<span class="cm"># Dashed line</span>
+<span class="vr">line</span> = <span class="vr">canvas</span>.<span class="fn">create_line</span>(
+    <span class="nm">0</span>, <span class="nm">150</span>, <span class="nm">400</span>, <span class="nm">150</span>,
+    <span class="vr">fill</span>=<span class="st">"gray"</span>, <span class="vr">dash</span>=(<span class="nm">4</span>, <span class="nm">2</span>),
+)
+
+<span class="cm"># Polygon</span>
+<span class="vr">poly</span> = <span class="vr">canvas</span>.<span class="fn">create_polygon</span>(
+    <span class="nm">200</span>, <span class="nm">10</span>, <span class="nm">250</span>, <span class="nm">80</span>, <span class="nm">150</span>, <span class="nm">80</span>,
+    <span class="vr">fill</span>=<span class="st">"#27ae60"</span>,
+)
+
+<span class="cm"># Arc (pie slice)</span>
+<span class="vr">arc</span> = <span class="vr">canvas</span>.<span class="fn">create_arc</span>(
+    <span class="nm">10</span>, <span class="nm">100</span>, <span class="nm">110</span>, <span class="nm">200</span>,
+    <span class="vr">start</span>=<span class="nm">0</span>, <span class="vr">extent</span>=<span class="nm">270</span>,
+    <span class="vr">style</span>=<span class="cl">tk</span>.<span class="vr">PIESLICE</span>,  <span class="cm"># ARC / CHORD</span>
+    <span class="vr">fill</span>=<span class="st">"#e67e22"</span>,
+)
+
+<span class="cm"># Text</span>
+<span class="vr">canvas</span>.<span class="fn">create_text</span>(
+    <span class="nm">200</span>, <span class="nm">250</span>,
+    <span class="vr">text</span>=<span class="st">"Canvas Text"</span>,
+    <span class="vr">font</span>=(<span class="st">"Helvetica"</span>, <span class="nm">14</span>, <span class="st">"bold"</span>),
+    <span class="vr">fill</span>=<span class="st">"#333"</span>,
+)
+
+<span class="cm"># Image</span>
+<span class="vr">img</span> = <span class="cl">tk</span>.<span class="fn">PhotoImage</span>(<span class="vr">file</span>=<span class="st">"logo.gif"</span>)
+<span class="vr">canvas</span>.<span class="fn">create_image</span>(<span class="nm">300</span>, <span class="nm">150</span>, <span class="vr">image</span>=<span class="vr">img</span>)
+
+<span class="cm"># Embed a widget on canvas</span>
+<span class="vr">btn</span> = <span class="cl">tk</span>.<span class="fn">Button</span>(<span class="vr">canvas</span>, <span class="vr">text</span>=<span class="st">"Click"</span>)
+<span class="vr">canvas</span>.<span class="fn">create_window</span>(<span class="nm">200</span>, <span class="nm">200</span>, <span class="vr">window</span>=<span class="vr">btn</span>)
+
+<span class="cm"># ── ITEM MANIPULATION ──────────────────</span>
+<span class="vr">canvas</span>.<span class="fn">move</span>(<span class="vr">rect</span>, <span class="nm">20</span>, <span class="nm">0</span>)       <span class="cm"># dx, dy</span>
+<span class="vr">canvas</span>.<span class="fn">coords</span>(<span class="vr">rect</span>)             <span class="cm"># get coords</span>
+<span class="vr">canvas</span>.<span class="fn">coords</span>(<span class="vr">rect</span>, <span class="nm">0</span>,<span class="nm">0</span>,<span class="nm">50</span>,<span class="nm">50</span>) <span class="cm"># set coords</span>
+<span class="vr">canvas</span>.<span class="fn">itemconfig</span>(<span class="vr">oval</span>, <span class="vr">fill</span>=<span class="st">"blue"</span>)
+<span class="vr">canvas</span>.<span class="fn">tag_raise</span>(<span class="vr">rect</span>)          <span class="cm"># z-order up</span>
+<span class="vr">canvas</span>.<span class="fn">delete</span>(<span class="vr">rect</span>)             <span class="cm"># remove item</span>
+<span class="vr">canvas</span>.<span class="fn">delete</span>(<span class="st">"all"</span>)            <span class="cm"># clear all</span>
+<span class="vr">canvas</span>.<span class="fn">tag_bind</span>(<span class="vr">oval</span>,
+    <span class="st">"&lt;Button-1&gt;"</span>, <span class="vr">callback</span>)
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div class="preview-bar"><span>Canvas Demo</span><div class="preview-dots"><div class="preview-dot" style="background:#ff5f57"></div><div class="preview-dot" style="background:#febc2e"></div><div class="preview-dot" style="background:#28c840"></div></div></div>
+        <div style="padding:8px;">
+          <svg width="100%" height="170" xmlns="http://www.w3.org/2000/svg" style="background:white;border:1px solid #ccc;display:block;">
+            <rect x="10" y="10" width="90" height="60" fill="#4a90d9" stroke="#2a5fa8" stroke-width="2"/>
+            <text x="55" y="45" text-anchor="middle" font-size="11" fill="white" font-family="sans-serif">Rectangle</text>
+            <ellipse cx="178" cy="40" rx="52" ry="30" fill="#e74c3c"/>
+            <text x="178" y="45" text-anchor="middle" font-size="11" fill="white" font-family="sans-serif">Oval</text>
+            <polygon points="282,10 322,70 242,70" fill="#27ae60"/>
+            <text x="282" y="58" text-anchor="middle" font-size="10" fill="white" font-family="sans-serif">Polygon</text>
+            <path d="M 10 140 Q 100 85 190 130 Q 280 172 370 100" stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="6,3"/>
+            <path d="M 352 75 L 384 75 L 384 107" fill="none" stroke="#e67e22" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="0" y1="90" x2="400" y2="90" stroke="#ddd" stroke-dasharray="4,3"/>
+            <text x="195" y="162" text-anchor="middle" font-size="11" fill="#333" font-family="Helvetica,sans-serif" font-weight="bold">Canvas Text Label</text>
+          </svg>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:8px;">Item Types</h4>
+        <div class="opts">
+          <span class="opt">create_rectangle()</span>
+          <span class="opt">create_oval()</span>
+          <span class="opt">create_line()</span>
+          <span class="opt">create_polygon()</span>
+          <span class="opt">create_arc()</span>
+          <span class="opt">create_text()</span>
+          <span class="opt">create_image()</span>
+          <span class="opt">create_window()</span>
+          <span class="opt">create_bitmap()</span>
+        </div>
+        <div class="note" style="margin-top:10px;">💡 Canvas items return an integer ID. Use tags to group and act on multiple items: <code>canvas.addtag_withtag("group", id)</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 10 – MENUS
+══════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="tag purple">◆ MENUS — Menu, Menubutton, Context Menu</div>
+  <h2 class="stitle">Menus &amp; <em>Menubar</em></h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── MENUBAR ────────────────────────────</span>
+<span class="vr">menubar</span> = <span class="cl">tk</span>.<span class="fn">Menu</span>(<span class="vr">root</span>)
+<span class="vr">root</span>.<span class="fn">config</span>(<span class="vr">menu</span>=<span class="vr">menubar</span>)
+
+<span class="cm"># File menu</span>
+<span class="vr">file_menu</span> = <span class="cl">tk</span>.<span class="fn">Menu</span>(<span class="vr">menubar</span>, <span class="vr">tearoff</span>=<span class="nm">0</span>)
+<span class="vr">file_menu</span>.<span class="fn">add_command</span>(
+    <span class="vr">label</span>=<span class="st">"New"</span>,
+    <span class="vr">command</span>=<span class="vr">new_file</span>,
+    <span class="vr">accelerator</span>=<span class="st">"Ctrl+N"</span>,
+)
+<span class="vr">file_menu</span>.<span class="fn">add_command</span>(<span class="vr">label</span>=<span class="st">"Open…"</span>)
+<span class="vr">file_menu</span>.<span class="fn">add_separator</span>()
+<span class="vr">file_menu</span>.<span class="fn">add_command</span>(<span class="vr">label</span>=<span class="st">"Save"</span>)
+<span class="vr">file_menu</span>.<span class="fn">add_separator</span>()
+<span class="vr">file_menu</span>.<span class="fn">add_command</span>(
+    <span class="vr">label</span>=<span class="st">"Exit"</span>, <span class="vr">command</span>=<span class="vr">root</span>.<span class="fn">quit</span>)
+<span class="vr">menubar</span>.<span class="fn">add_cascade</span>(
+    <span class="vr">label</span>=<span class="st">"File"</span>, <span class="vr">menu</span>=<span class="vr">file_menu</span>)
+
+<span class="cm"># Edit menu — checkbutton & radiobutton</span>
+<span class="vr">edit_menu</span> = <span class="cl">tk</span>.<span class="fn">Menu</span>(<span class="vr">menubar</span>, <span class="vr">tearoff</span>=<span class="nm">0</span>)
+<span class="vr">wrap_var</span>  = <span class="cl">tk</span>.<span class="fn">BooleanVar</span>()
+<span class="vr">theme_var</span> = <span class="cl">tk</span>.<span class="fn">StringVar</span>(<span class="vr">value</span>=<span class="st">"dark"</span>)
+
+<span class="vr">edit_menu</span>.<span class="fn">add_checkbutton</span>(
+    <span class="vr">label</span>=<span class="st">"Word Wrap"</span>, <span class="vr">variable</span>=<span class="vr">wrap_var</span>)
+<span class="vr">edit_menu</span>.<span class="fn">add_radiobutton</span>(
+    <span class="vr">label</span>=<span class="st">"Dark Theme"</span>,
+    <span class="vr">variable</span>=<span class="vr">theme_var</span>, <span class="vr">value</span>=<span class="st">"dark"</span>)
+<span class="vr">edit_menu</span>.<span class="fn">add_radiobutton</span>(
+    <span class="vr">label</span>=<span class="st">"Light Theme"</span>,
+    <span class="vr">variable</span>=<span class="vr">theme_var</span>, <span class="vr">value</span>=<span class="st">"light"</span>)
+<span class="vr">menubar</span>.<span class="fn">add_cascade</span>(
+    <span class="vr">label</span>=<span class="st">"Edit"</span>, <span class="vr">menu</span>=<span class="vr">edit_menu</span>)
+
+<span class="cm"># Disable an item</span>
+<span class="vr">file_menu</span>.<span class="fn">entryconfig</span>(
+    <span class="st">"Save"</span>, <span class="vr">state</span>=<span class="st">"disabled"</span>)
+
+<span class="cm"># ── CONTEXT MENU ───────────────────────</span>
+<span class="vr">ctx</span> = <span class="cl">tk</span>.<span class="fn">Menu</span>(<span class="vr">root</span>, <span class="vr">tearoff</span>=<span class="nm">0</span>)
+<span class="vr">ctx</span>.<span class="fn">add_command</span>(<span class="vr">label</span>=<span class="st">"Cut"</span>)
+<span class="vr">ctx</span>.<span class="fn">add_command</span>(<span class="vr">label</span>=<span class="st">"Copy"</span>)
+<span class="vr">ctx</span>.<span class="fn">add_command</span>(<span class="vr">label</span>=<span class="st">"Paste"</span>)
+
+<span class="kw">def</span> <span class="fn">show_ctx</span>(<span class="vr">e</span>):
+    <span class="vr">ctx</span>.<span class="fn">tk_popup</span>(<span class="vr">e</span>.<span class="vr">x_root</span>, <span class="vr">e</span>.<span class="vr">y_root</span>)
+
+<span class="vr">root</span>.<span class="fn">bind</span>(<span class="st">"&lt;Button-3&gt;"</span>, <span class="vr">show_ctx</span>)
+
+<span class="cm"># ── MENUBUTTON ─────────────────────────</span>
+<span class="vr">mb</span> = <span class="cl">tk</span>.<span class="fn">Menubutton</span>(<span class="vr">root</span>,
+    <span class="vr">text</span>=<span class="st">"Options ▾"</span>,
+    <span class="vr">relief</span>=<span class="st">"raised"</span>,
+)
+<span class="vr">mb</span>.<span class="vr">menu</span> = <span class="cl">tk</span>.<span class="fn">Menu</span>(<span class="vr">mb</span>, <span class="vr">tearoff</span>=<span class="nm">0</span>)
+<span class="vr">mb</span>[<span class="st">"menu"</span>] = <span class="vr">mb</span>.<span class="vr">menu</span>
+<span class="vr">mb</span>.<span class="vr">menu</span>.<span class="fn">add_command</span>(<span class="vr">label</span>=<span class="st">"Option 1"</span>)
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div style="background:linear-gradient(180deg,#4f94d4,#2a62a8);color:white;font-size:12px;padding:4px 0;display:flex;font-family:'Segoe UI',sans-serif;border-radius:4px 4px 0 0;">
+          <div style="padding:3px 14px;">File</div>
+          <div style="padding:3px 14px;background:rgba(255,255,255,0.2);">Edit</div>
+          <div style="padding:3px 14px;">View</div>
+          <div style="padding:3px 14px;">Help</div>
+        </div>
+        <div style="padding:10px;display:flex;gap:16px;">
+          <div>
+            <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;margin-bottom:4px;">File dropdown:</div>
+            <div style="background:white;border:1px solid #bbb;box-shadow:2px 3px 6px rgba(0,0,0,0.15);font-family:'Segoe UI',sans-serif;font-size:11px;width:130px;">
+              <div style="padding:4px 16px;display:flex;justify-content:space-between;"><span>New</span><span style="color:#888;">Ctrl+N</span></div>
+              <div style="padding:4px 16px;">Open…</div>
+              <div style="height:1px;background:#e0e0e0;margin:2px 0;"></div>
+              <div style="padding:4px 16px;background:#0078d4;color:white;">Save</div>
+              <div style="height:1px;background:#e0e0e0;margin:2px 0;"></div>
+              <div style="padding:4px 16px;">Exit</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;margin-bottom:4px;">Context menu:</div>
+            <div style="background:white;border:1px solid #bbb;box-shadow:2px 3px 6px rgba(0,0,0,0.15);font-family:'Segoe UI',sans-serif;font-size:11px;width:90px;">
+              <div style="padding:4px 16px;">Cut</div>
+              <div style="padding:4px 16px;">Copy</div>
+              <div style="padding:4px 16px;">Paste</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:8px;">Menu Item Types</h4>
+        <table class="mtable" style="font-size:11.5px;">
+          <tr><td><code>add_command()</code></td><td>Clickable item with callback</td></tr>
+          <tr><td><code>add_separator()</code></td><td>Horizontal dividing line</td></tr>
+          <tr><td><code>add_cascade()</code></td><td>Submenu with arrow</td></tr>
+          <tr><td><code>add_checkbutton()</code></td><td>Toggle item with checkmark</td></tr>
+          <tr><td><code>add_radiobutton()</code></td><td>Exclusive radio item</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 11 – DIALOGS
+══════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="tag green">◆ DIALOGS — messagebox, filedialog, colorchooser, simpledialog</div>
+  <h2 class="stitle">Built-in <em>Dialogs</em></h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="kw">from</span> <span class="vr">tkinter</span> <span class="kw">import</span> (
+    <span class="vr">messagebox</span>,
+    <span class="vr">filedialog</span>,
+    <span class="vr">colorchooser</span>,
+    <span class="vr">simpledialog</span>,
+)
+
+<span class="cm"># ── MESSAGE BOX ────────────────────────</span>
+<span class="vr">messagebox</span>.<span class="fn">showinfo</span>(<span class="st">"Title"</span>, <span class="st">"Info message"</span>)
+<span class="vr">messagebox</span>.<span class="fn">showwarning</span>(<span class="st">"Title"</span>, <span class="st">"Warning!"</span>)
+<span class="vr">messagebox</span>.<span class="fn">showerror</span>(<span class="st">"Title"</span>, <span class="st">"Error!"</span>)
+
+<span class="vr">ok</span>  = <span class="vr">messagebox</span>.<span class="fn">askokcancel</span>(<span class="st">"Q"</span>, <span class="st">"Continue?"</span>)
+<span class="vr">yn</span>  = <span class="vr">messagebox</span>.<span class="fn">askyesno</span>(<span class="st">"Q"</span>, <span class="st">"Are you sure?"</span>)
+<span class="vr">yn2</span> = <span class="vr">messagebox</span>.<span class="fn">askyesnocancel</span>(<span class="st">"Q"</span>, <span class="st">"Save?"</span>)
+<span class="vr">r</span>   = <span class="vr">messagebox</span>.<span class="fn">askretrycancel</span>(<span class="st">"Q"</span>, <span class="st">"Retry?"</span>)
+
+<span class="cm"># ── FILE DIALOG ────────────────────────</span>
+<span class="vr">path</span> = <span class="vr">filedialog</span>.<span class="fn">askopenfilename</span>(
+    <span class="vr">title</span>=<span class="st">"Open File"</span>,
+    <span class="vr">initialdir</span>=<span class="st">"/"</span>,
+    <span class="vr">filetypes</span>=(
+        (<span class="st">"Text files"</span>,   <span class="st">"*.txt"</span>),
+        (<span class="st">"Python files"</span>, <span class="st">"*.py"</span>),
+        (<span class="st">"All files"</span>,    <span class="st">"*.*"</span>),
+    ),
+)
+<span class="vr">paths</span>     = <span class="vr">filedialog</span>.<span class="fn">askopenfilenames</span>()
+<span class="vr">save_path</span> = <span class="vr">filedialog</span>.<span class="fn">asksaveasfilename</span>(
+    <span class="vr">defaultextension</span>=<span class="st">".txt"</span>)
+<span class="vr">folder</span>    = <span class="vr">filedialog</span>.<span class="fn">askdirectory</span>()
+
+<span class="cm"># ── COLOR CHOOSER ──────────────────────</span>
+<span class="vr">color</span> = <span class="vr">colorchooser</span>.<span class="fn">askcolor</span>(
+    <span class="vr">color</span>=<span class="st">"#ff0000"</span>,
+    <span class="vr">title</span>=<span class="st">"Pick a colour"</span>,
+)
+<span class="cm"># Returns: ((r,g,b), "#rrggbb")  or  (None, None)</span>
+<span class="vr">hex_color</span> = <span class="vr">color</span>[<span class="nm">1</span>]
+
+<span class="cm"># ── SIMPLE DIALOG ──────────────────────</span>
+<span class="vr">name</span> = <span class="vr">simpledialog</span>.<span class="fn">askstring</span>(
+    <span class="st">"Input"</span>, <span class="st">"Enter your name:"</span>,
+    <span class="vr">initialvalue</span>=<span class="st">"Alice"</span>,
+)
+<span class="vr">age</span> = <span class="vr">simpledialog</span>.<span class="fn">askinteger</span>(
+    <span class="st">"Age"</span>, <span class="st">"How old?"</span>,
+    <span class="vr">minvalue</span>=<span class="nm">0</span>, <span class="vr">maxvalue</span>=<span class="nm">120</span>,
+)
+<span class="vr">val</span> = <span class="vr">simpledialog</span>.<span class="fn">askfloat</span>(
+    <span class="st">"Float"</span>, <span class="st">"Enter value:"</span>,
+    <span class="vr">minvalue</span>=<span class="nm">0.0</span>, <span class="vr">maxvalue</span>=<span class="nm">100.0</span>,
+)
+</pre></div>
+    </div>
+    <div>
+      <div class="preview" style="margin-bottom:12px;">
+        <div class="preview-bar"><span>Dialog Demo</span><div class="preview-dots"><div class="preview-dot" style="background:#ff5f57"></div><div class="preview-dot" style="background:#febc2e"></div><div class="preview-dot" style="background:#28c840"></div></div></div>
+        <div class="preview-body">
+          <div style="border:1px solid #bbb;background:white;padding:12px 14px;font-family:'Segoe UI',sans-serif;font-size:11px;box-shadow:1px 2px 5px rgba(0,0,0,0.1);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div style="width:26px;height:26px;border-radius:50%;background:#0078d4;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;flex-shrink:0;">i</div>
+              <div>Operation completed successfully.</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;"><div class="fw-btn">OK</div></div>
+          </div>
+          <div style="border:1px solid #bbb;background:white;padding:10px 14px;font-family:'Segoe UI',sans-serif;font-size:11px;box-shadow:1px 2px 5px rgba(0,0,0,0.1);margin-top:6px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <div style="width:26px;height:26px;border-radius:50%;background:#d9534f;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0;">?</div>
+              <div>Are you sure you want to quit?</div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:6px;">
+              <div class="fw-btn" style="background:#d9534f;color:white;border-color:#c9302c;">Yes</div>
+              <div class="fw-btn">No</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:6px;">Return Values</h4>
+      <table class="mtable" style="font-size:11px;">
+        <tr><td><code>showinfo / warning / error</code></td><td>Returns <code>"ok"</code></td></tr>
+        <tr><td><code>askokcancel</code></td><td><code>True</code> or <code>False</code></td></tr>
+        <tr><td><code>askyesno</code></td><td><code>True</code> or <code>False</code></td></tr>
+        <tr><td><code>askyesnocancel</code></td><td><code>True</code>, <code>False</code>, or <code>None</code></td></tr>
+        <tr><td><code>askopenfilename</code></td><td>Path string or <code>""</code></td></tr>
+        <tr><td><code>askstring</code></td><td>String or <code>None</code></td></tr>
+        <tr><td><code>askcolor</code></td><td><code>((r,g,b), "#hex")</code></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 12 – VARIABLES & TTK
+══════════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="tag red">◆ VARIABLES, ttk WIDGETS &amp; STYLES</div>
+  <h2 class="stitle">Variables, ttk &amp; <em>Styles</em></h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── TK VARIABLES ───────────────────────</span>
+<span class="vr">sv</span> = <span class="cl">tk</span>.<span class="fn">StringVar</span>(<span class="vr">value</span>=<span class="st">"hello"</span>)
+<span class="vr">iv</span> = <span class="cl">tk</span>.<span class="fn">IntVar</span>(<span class="vr">value</span>=<span class="nm">42</span>)
+<span class="vr">dv</span> = <span class="cl">tk</span>.<span class="fn">DoubleVar</span>(<span class="vr">value</span>=<span class="nm">3.14</span>)
+<span class="vr">bv</span> = <span class="cl">tk</span>.<span class="fn">BooleanVar</span>(<span class="vr">value</span>=<span class="kw">True</span>)
+
+<span class="vr">sv</span>.<span class="fn">get</span>()             <span class="cm"># read</span>
+<span class="vr">sv</span>.<span class="fn">set</span>(<span class="st">"world"</span>)      <span class="cm"># write</span>
+
+<span class="cm"># Trace changes</span>
+<span class="vr">sv</span>.<span class="fn">trace_add</span>(<span class="st">"write"</span>,
+    <span class="kw">lambda</span> <span class="vr">*args</span>: <span class="fn">print</span>(<span class="st">"→"</span>, <span class="vr">sv</span>.<span class="fn">get</span>()))
+
+<span class="cm"># ── TTK WIDGETS ────────────────────────</span>
+<span class="vr">btn</span>   = <span class="cl">ttk</span>.<span class="fn">Button</span>(<span class="vr">root</span>, <span class="vr">text</span>=<span class="st">"ttk Button"</span>)
+<span class="vr">lbl</span>   = <span class="cl">ttk</span>.<span class="fn">Label</span>(<span class="vr">root</span>, <span class="vr">text</span>=<span class="st">"ttk Label"</span>)
+<span class="vr">entry</span> = <span class="cl">ttk</span>.<span class="fn">Entry</span>(<span class="vr">root</span>, <span class="vr">textvariable</span>=<span class="vr">sv</span>)
+<span class="vr">chk</span>   = <span class="cl">ttk</span>.<span class="fn">Checkbutton</span>(<span class="vr">root</span>, <span class="vr">variable</span>=<span class="vr">bv</span>)
+<span class="vr">sep</span>   = <span class="cl">ttk</span>.<span class="fn">Separator</span>(
+    <span class="vr">root</span>, <span class="vr">orient</span>=<span class="cl">tk</span>.<span class="vr">HORIZONTAL</span>)
+
+<span class="cm"># Progressbar</span>
+<span class="vr">pb</span> = <span class="cl">ttk</span>.<span class="fn">Progressbar</span>(<span class="vr">root</span>,
+    <span class="vr">orient</span>=<span class="cl">tk</span>.<span class="vr">HORIZONTAL</span>,
+    <span class="vr">length</span>=<span class="nm">200</span>,
+    <span class="vr">mode</span>=<span class="st">"determinate"</span>,  <span class="cm"># or "indeterminate"</span>
+)
+<span class="vr">pb</span>[<span class="st">"value"</span>] = <span class="nm">60</span>
+<span class="vr">pb</span>.<span class="fn">start</span>(<span class="nm">10</span>)   <span class="cm"># animate indeterminate</span>
+<span class="vr">pb</span>.<span class="fn">stop</span>()
+
+<span class="cm"># Treeview (table)</span>
+<span class="vr">tree</span> = <span class="cl">ttk</span>.<span class="fn">Treeview</span>(<span class="vr">root</span>,
+    <span class="vr">columns</span>=(<span class="st">"Name"</span>, <span class="st">"Age"</span>),
+    <span class="vr">show</span>=<span class="st">"headings"</span>,
+)
+<span class="vr">tree</span>.<span class="fn">heading</span>(<span class="st">"Name"</span>, <span class="vr">text</span>=<span class="st">"Name"</span>)
+<span class="vr">tree</span>.<span class="fn">heading</span>(<span class="st">"Age"</span>,  <span class="vr">text</span>=<span class="st">"Age"</span>)
+<span class="vr">tree</span>.<span class="fn">insert</span>(<span class="st">""</span>, <span class="cl">tk</span>.<span class="vr">END</span>, <span class="vr">values</span>=(<span class="st">"Alice"</span>, <span class="nm">30</span>))
+<span class="vr">tree</span>.<span class="fn">insert</span>(<span class="st">""</span>, <span class="cl">tk</span>.<span class="vr">END</span>, <span class="vr">values</span>=(<span class="st">"Bob"</span>,   <span class="nm">25</span>))
+
+<span class="cm"># ── TTK STYLE ──────────────────────────</span>
+<span class="vr">style</span> = <span class="cl">ttk</span>.<span class="fn">Style</span>()
+<span class="fn">print</span>(<span class="vr">style</span>.<span class="fn">theme_names</span>())   <span class="cm"># list themes</span>
+<span class="vr">style</span>.<span class="fn">theme_use</span>(<span class="st">"clam"</span>)      <span class="cm"># clam/alt/default/classic</span>
+
+<span class="cm"># Custom button style</span>
+<span class="vr">style</span>.<span class="fn">configure</span>(<span class="st">"Red.TButton"</span>,
+    <span class="vr">foreground</span>=<span class="st">"white"</span>,
+    <span class="vr">background</span>=<span class="st">"#c0392b"</span>,
+    <span class="vr">font</span>=(<span class="st">"Helvetica"</span>, <span class="nm">11</span>, <span class="st">"bold"</span>),
+    <span class="vr">padding</span>=(<span class="nm">10</span>, <span class="nm">6</span>),
+)
+<span class="vr">style</span>.<span class="fn">map</span>(<span class="st">"Red.TButton"</span>,
+    <span class="vr">background</span>=[(<span class="st">"active"</span>, <span class="st">"#922b21"</span>)])
+
+<span class="cl">ttk</span>.<span class="fn">Button</span>(<span class="vr">root</span>,
+    <span class="vr">text</span>=<span class="st">"Custom"</span>,
+    <span class="vr">style</span>=<span class="st">"Red.TButton"</span>)
+</pre></div>
+    </div>
+    <div>
+      <div class="preview">
+        <div class="preview-bar"><span>ttk Demo</span><div class="preview-dots"><div class="preview-dot" style="background:#ff5f57"></div><div class="preview-dot" style="background:#febc2e"></div><div class="preview-dot" style="background:#28c840"></div></div></div>
+        <div class="preview-body">
+          <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;">Progressbar (60%)</div>
+          <div style="background:#e0e0e0;height:16px;border-radius:2px;overflow:hidden;border:1px solid #bbb;">
+            <div style="width:60%;height:100%;background:linear-gradient(180deg,#5ba3d9,#2a5fa8);"></div>
+          </div>
+          <div style="font-size:10px;color:#666;font-family:'Segoe UI',sans-serif;margin-top:8px;">Treeview</div>
+          <div style="background:white;border:1px solid #bbb;font-family:'Segoe UI',sans-serif;font-size:11px;">
+            <div style="background:#e8e8e8;display:flex;border-bottom:1px solid #bbb;">
+              <div style="flex:2;padding:3px 8px;font-weight:bold;border-right:1px solid #ccc;">Name</div>
+              <div style="flex:1;padding:3px 8px;font-weight:bold;">Age</div>
+            </div>
+            <div style="display:flex;background:#e8f0fe;">
+              <div style="flex:2;padding:3px 8px;border-right:1px solid #eee;">Alice</div>
+              <div style="flex:1;padding:3px 8px;">30</div>
+            </div>
+            <div style="display:flex;">
+              <div style="flex:2;padding:3px 8px;border-right:1px solid #eee;">Bob</div>
+              <div style="flex:1;padding:3px 8px;">25</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:6px;">Variable Trace Modes</h4>
+        <table class="mtable" style="font-size:11.5px;">
+          <tr><td><code>"read"</code></td><td>Fires when variable is read</td></tr>
+          <tr><td><code>"write"</code></td><td>Fires when variable is written</td></tr>
+          <tr><td><code>"unset"</code></td><td>Fires when variable is deleted</td></tr>
+        </table>
+        <div class="note" style="margin-top:8px;">💡 Use <code>textvariable=sv</code> on Entry/Label to auto-sync the widget ↔ variable bidirectionally.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 13 – ADVANCED PATTERNS
+══════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="tag blue">◆ ADVANCED — after(), Threading, OOP Pattern</div>
+  <h2 class="stitle">Advanced <em>Patterns</em></h2>
+  <div class="two-col">
+    <div class="scroll">
+      <div class="code" data-lang="python"><pre>
+<span class="cm"># ── AFTER (non-blocking timer) ─────────</span>
+<span class="kw">def</span> <span class="fn">update_clock</span>():
+    <span class="kw">from</span> <span class="vr">datetime</span> <span class="kw">import</span> <span class="vr">datetime</span>
+    <span class="vr">now</span> = <span class="vr">datetime</span>.<span class="fn">now</span>().<span class="fn">strftime</span>(<span class="st">"%H:%M:%S"</span>)
+    <span class="vr">label</span>.<span class="fn">config</span>(<span class="vr">text</span>=<span class="vr">now</span>)
+    <span class="vr">root</span>.<span class="fn">after</span>(<span class="nm">1000</span>, <span class="vr">update_clock</span>)  <span class="cm"># reschedule</span>
+
+<span class="vr">root</span>.<span class="fn">after</span>(<span class="nm">0</span>, <span class="vr">update_clock</span>)  <span class="cm"># kick off immediately</span>
+
+<span class="cm"># Cancel:</span>
+<span class="vr">job_id</span> = <span class="vr">root</span>.<span class="fn">after</span>(<span class="nm">5000</span>, <span class="vr">some_fn</span>)
+<span class="vr">root</span>.<span class="fn">after_cancel</span>(<span class="vr">job_id</span>)
+
+<span class="cm"># ── THREADING ──────────────────────────</span>
+<span class="kw">import</span> <span class="vr">threading</span>
+
+<span class="kw">def</span> <span class="fn">heavy_task</span>(<span class="vr">result_var</span>):
+    <span class="kw">import</span> <span class="vr">time</span>
+    <span class="vr">time</span>.<span class="fn">sleep</span>(<span class="nm">3</span>)          <span class="cm"># heavy work here</span>
+    <span class="cm"># Schedule UI update on main thread:</span>
+    <span class="vr">root</span>.<span class="fn">after</span>(<span class="nm">0</span>,
+        <span class="kw">lambda</span>: <span class="vr">result_var</span>.<span class="fn">set</span>(<span class="st">"Done!"</span>))
+
+<span class="vr">t</span> = <span class="vr">threading</span>.<span class="fn">Thread</span>(
+    <span class="vr">target</span>=<span class="vr">heavy_task</span>,
+    <span class="vr">args</span>=(<span class="vr">sv</span>,),
+    <span class="vr">daemon</span>=<span class="kw">True</span>,
+)
+<span class="vr">t</span>.<span class="fn">start</span>()
+
+<span class="cm"># ── OOP APP PATTERN ────────────────────</span>
+<span class="kw">class</span> <span class="cl">App</span>(<span class="cl">tk</span>.<span class="vr">Tk</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="vr">self</span>):
+        <span class="fn">super</span>().<span class="fn">__init__</span>()
+        <span class="vr">self</span>.<span class="fn">title</span>(<span class="st">"My App"</span>)
+        <span class="vr">self</span>.<span class="fn">geometry</span>(<span class="st">"600x400"</span>)
+        <span class="vr">self</span>.<span class="fn">_build_ui</span>()
+
+    <span class="kw">def</span> <span class="fn">_build_ui</span>(<span class="vr">self</span>):
+        <span class="vr">self</span>.<span class="vr">lbl</span> = <span class="cl">ttk</span>.<span class="fn">Label</span>(
+            <span class="vr">self</span>, <span class="vr">text</span>=<span class="st">"Hello"</span>)
+        <span class="vr">self</span>.<span class="vr">lbl</span>.<span class="fn">pack</span>(<span class="vr">pady</span>=<span class="nm">20</span>)
+        <span class="cl">ttk</span>.<span class="fn">Button</span>(<span class="vr">self</span>,
+            <span class="vr">text</span>=<span class="st">"Quit"</span>,
+            <span class="vr">command</span>=<span class="vr">self</span>.<span class="fn">destroy</span>,
+        ).<span class="fn">pack</span>()
+
+<span class="cl">App</span>().<span class="fn">mainloop</span>()
+
+<span class="cm"># ── PROTOCOL HOOKS ─────────────────────</span>
+<span class="kw">def</span> <span class="fn">on_close</span>():
+    <span class="kw">if</span> <span class="vr">messagebox</span>.<span class="fn">askokcancel</span>(
+            <span class="st">"Quit"</span>, <span class="st">"Exit?"</span>):
+        <span class="vr">root</span>.<span class="fn">destroy</span>()
+
+<span class="vr">root</span>.<span class="fn">protocol</span>(<span class="st">"WM_DELETE_WINDOW"</span>, <span class="vr">on_close</span>)
+
+<span class="cm"># ── CLIPBOARD ──────────────────────────</span>
+<span class="vr">root</span>.<span class="fn">clipboard_clear</span>()
+<span class="vr">root</span>.<span class="fn">clipboard_append</span>(<span class="st">"copy this"</span>)
+<span class="vr">content</span> = <span class="vr">root</span>.<span class="fn">clipboard_get</span>()
+
+<span class="cm"># ── IMAGES (Pillow) ────────────────────</span>
+<span class="kw">from</span> <span class="vr">PIL</span> <span class="kw">import</span> <span class="vr">Image</span>, <span class="vr">ImageTk</span>
+<span class="vr">pil</span>   = <span class="vr">Image</span>.<span class="fn">open</span>(<span class="st">"photo.jpg"</span>)
+<span class="vr">photo</span> = <span class="vr">ImageTk</span>.<span class="fn">PhotoImage</span>(<span class="vr">pil</span>)
+<span class="vr">lbl</span>   = <span class="cl">tk</span>.<span class="fn">Label</span>(<span class="vr">root</span>, <span class="vr">image</span>=<span class="vr">photo</span>)
+<span class="vr">lbl</span>.<span class="vr">image</span> = <span class="vr">photo</span>  <span class="cm"># keep reference!</span>
+</pre></div>
+    </div>
+    <div>
+      <h4 style="font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:12px;">Threading Rule</h4>
+      <div class="flow">
+        <div class="fbox" style="border-left-color:var(--accent);font-size:12px;">Background<br>Thread<br><span style="color:var(--muted);font-size:10px;">heavy work</span></div>
+        <span class="farr">→</span>
+        <div class="fbox" style="border-left-color:var(--accent4);font-size:12px;">root.after<br>(0, fn)<br><span style="color:var(--muted);font-size:10px;">schedule UI</span></div>
+        <span class="farr">→</span>
+        <div class="fbox" style="border-left-color:var(--accent3);font-size:12px;">Main Thread<br>updates<br><span style="color:var(--muted);font-size:10px;">widget</span></div>
+      </div>
+      <div class="note">⚠️ <strong>Never</strong> update Tk widgets directly from a background thread. Always schedule via <code>root.after(0, fn)</code>.</div>
+      <div style="margin-top:16px;">
+        <h4 style="font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:8px;">Window Protocols</h4>
+        <table class="mtable" style="font-size:11.5px;">
+          <tr><td><code>WM_DELETE_WINDOW</code></td><td>Intercept window X button</td></tr>
+          <tr><td><code>WM_TAKE_FOCUS</code></td><td>Window focus request</td></tr>
+          <tr><td><code>WM_SAVE_YOURSELF</code></td><td>Session manager save (Unix)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 14 – CHEATSHEET
+══════════════════════════════════════ -->
+<div class="slide" id="s14">
+  <div class="tag orange">◆ QUICK REFERENCE</div>
+  <h2 class="stitle">Complete Widget <em>Cheatsheet</em></h2>
+  <div class="wcards">
+    <div class="wcard" style="border-top-color:var(--accent)"><h4>Label</h4><p>Display text or image. Use <code>textvariable=</code> for live updates.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent)"><h4>Button</h4><p>Clickable button. <code>command=fn</code>. Set <code>state="disabled"</code> to lock.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent)"><h4>Entry</h4><p>Single-line text input. <code>show="*"</code> for passwords.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent)"><h4>Text</h4><p>Multi-line editor. Tags enable rich formatting &amp; undo.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent2)"><h4>Checkbutton</h4><p>Toggle checkbox. Link to <code>BooleanVar</code>.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent2)"><h4>Radiobutton</h4><p>Exclusive choice group. All share one <code>StringVar</code>.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent2)"><h4>Scale</h4><p>Slider <code>from_=0 to=100</code>. Horizontal or vertical.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent2)"><h4>Spinbox</h4><p>Numeric stepper. Also supports <code>values=</code> list.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent3)"><h4>Listbox</h4><p>Scrollable list. 4 select modes. Pair with Scrollbar.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent3)"><h4>ttk.Combobox</h4><p>Dropdown + editable entry. Bind <code>&lt;&lt;ComboboxSelected&gt;&gt;</code>.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent3)"><h4>OptionMenu</h4><p>Simple dropdown. Reads via linked <code>StringVar</code>.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent3)"><h4>Scrollbar</h4><p>Attach to Text/Listbox/Canvas via <code>yscrollcommand</code>.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent4)"><h4>Frame</h4><p>Invisible container for grouping &amp; layout control.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent4)"><h4>LabelFrame</h4><p>Frame with a visible border and title label.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent4)"><h4>PanedWindow</h4><p>Resizable split panes. Drag the sash divider.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent4)"><h4>ttk.Notebook</h4><p>Tabbed container. Bind <code>&lt;&lt;NotebookTabChanged&gt;&gt;</code>.</p></div>
+    <div class="wcard" style="border-top-color:var(--purple)"><h4>Canvas</h4><p>2D drawing: shapes, text, images, embedded widgets.</p></div>
+    <div class="wcard" style="border-top-color:var(--purple)"><h4>Menu</h4><p>Menubar &amp; context menus. Supports check/radio items.</p></div>
+    <div class="wcard" style="border-top-color:var(--purple)"><h4>Menubutton</h4><p>Button that opens a dropdown menu on click.</p></div>
+    <div class="wcard" style="border-top-color:var(--purple)"><h4>Toplevel</h4><p>Child window. Use <code>grab_set()</code> for modal behaviour.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent)"><h4>ttk.Progressbar</h4><p>Loading bar — determinate or indeterminate mode.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent)"><h4>ttk.Treeview</h4><p>Table / tree view. Supports hierarchical rows.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent2)"><h4>ttk.Separator</h4><p>Horizontal or vertical dividing line.</p></div>
+    <div class="wcard" style="border-top-color:var(--accent2)"><h4>Message</h4><p>Multi-line label with automatic word wrap.</p></div>
+  </div>
+</div>
+
+</div><!-- /slides-wrap -->
+
+<!-- ── NAV ── -->
+<nav>
+  <button class="nbtn" id="prev">◀</button>
+  <div class="ndots" id="dots"></div>
+  <span class="nctr" id="ctr">1 / 14</span>
+  <button class="nbtn" id="next">▶</button>
+</nav>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total  = slides.length;
+let   cur    = 0;
+
+const prog = document.getElementById('prog');
+const ctr  = document.getElementById('ctr');
+const dots = document.getElementById('dots');
+const slbl = document.getElementById('slbl');
+
+const labels = [
+  'INTRODUCTION', 'ROOT WINDOW', 'CORE WIDGETS',
+  'SELECTION WIDGETS', 'LIST WIDGETS', 'CONTAINERS',
+  'GEOMETRY MANAGERS', 'EVENTS & BINDINGS', 'CANVAS',
+  'MENUS', 'DIALOGS', 'VARIABLES & ttk',
+  'ADVANCED PATTERNS', 'CHEATSHEET'
+];
+
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'ndot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goTo(i));
+  dots.appendChild(d);
+}
+
+function updateUI() {
+  ctr.textContent  = `${cur + 1} / ${total}`;
+  prog.style.width = `${((cur + 1) / total) * 100}%`;
+  slbl.textContent = labels[cur] || 'TKINTER';
+  dots.querySelectorAll('.ndot').forEach((d, i) =>
+    d.classList.toggle('active', i === cur));
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= total) return;
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('exit');
+  setTimeout(() => slides[cur].classList.remove('exit'), 450);
+  cur = idx;
+  slides[cur].classList.add('active');
+  updateUI();
+}
+
+document.getElementById('next').addEventListener('click', () => goTo(cur + 1));
+document.getElementById('prev').addEventListener('click', () => goTo(cur - 1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') goTo(cur + 1);
+  if (e.key === 'ArrowLeft')                   goTo(cur - 1);
+});
+
+updateUI();
+</script>
+</body>
+</html>
